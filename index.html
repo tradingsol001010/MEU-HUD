@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu HUD</title>
+<style>
+  :root { --c:#4ff0ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; background:#0a0a1a; font-family:system-ui,sans-serif; color:var(--c); }
+  #stage { height:100vh; width:100vw; perspective:800px; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 30%, #050510 0%, #0a0a1a 100%); }
+  .scene { width:min(90vw,400px); height:min(70vh,350px); transform-style:preserve-3d; transition:transform .1s linear; position:relative; }
+  .grid { position:absolute; inset:auto 0 0 0; height:40%; background-image:linear-gradient(rgba(79,240,255,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(79,240,255,.2) 1px, transparent 1px); background-size:30px 30px; transform:rotateX(70deg) translateZ(-60px); transform-origin:bottom center; mask-image:linear-gradient(to top,#000 15%,transparent 90%); -webkit-mask-image:linear-gradient(to top,#000 15%,transparent 90%); }
+  .wire { position:absolute; left:50%; top:50%; width:180px; height:100px; margin:-50px 0 0 -90px; transform-style:preserve-3d; animation:spin 10s linear infinite; }
+  @keyframes spin { to { transform:rotateY(360deg) rotateX(5deg); } }
+  .face { position:absolute; inset:0; border:1px solid rgba(79,240,255,.6); background:linear-gradient(135deg, rgba(58,139,255,.05), transparent); box-shadow:0 0 10px rgba(79,240,255,.25); }
+  .front  { transform:translateZ(50px); }
+  .back   { transform:rotateY(180deg) translateZ(50px); }
+  .left   { transform:rotateY(-90deg) translateZ(90px); width:100px; left:50%; margin-left:-50px; }
+  .right  { transform:rotateY(90deg) translateZ(90px); width:100px; left:50%; margin-left:-50px; }
+  .top    { transform:rotateX(90deg) translateZ(50px); height:100px; top:50%; margin-top:-50px; }
+  .bottom { transform:rotateX(-90deg) translateZ(50px); height:100px; top:50%; margin-top:-50px; }
+  .hud { position:absolute; color:var(--c); text-shadow:0 0 6px var(--c); font-size:10px; letter-spacing:.1em; }
+  .panel { padding:8px 10px; border:1px solid rgba(79,240,255,.4); border-radius:8px; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); margin:6px; }
+  .top-left    { top:8px; left:8px; }
+  .bottom-left { bottom:8px; left:8px; }
+  .bottom-right{ bottom:8px; right:8px; text-align:right; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="scene" id="scene">
+    <div class="grid"></div>
+    <div class="wire">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face left"></div>
+      <div class="face right"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+    <div class="hud top-left panel"><b>ORACLE</b><br>STATUS ONLINE</div>
+    <div class="hud bottom-left panel"><b>SHIELD</b><br>ACTIVE</div>
+    <div class="hud bottom-right panel"><b>POWER</b><br>100%</div>
+  </div>
+</div>
+<script>
+  const scene = document.getElementById('scene');
+  function updateTilt(beta, gamma) {
+    scene.style.transform = `rotateX(${(beta/10).toFixed(2)}deg) rotateY(${(gamma/10).toFixed(2)}deg)`;
+  }
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.beta !== null && e.gamma !== null) updateTilt(e.beta, e.gamma);
+  });
+  window.addEventListener('click', () => {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+      DeviceOrientationEvent.requestPermission().then(p => {
+        if (p === 'granted') window.addEventListener('deviceorientation', (e) => updateTilt(e.beta, e.gamma));
+      });
+    }
+  }, { once:true });
+</script>
+</body>
+</html>
