@@ -2,319 +2,421 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#03070c">
-<title>J.A.R.V.I.S.</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#02060c">
+<title>J.A.R.V.I.S. — HUD</title>
 <style>
   :root{
-    --cy:#58f0ff;        /* ciano */
-    --cy-d:#1f6f8f;      /* ciano escuro */
-    --am:#ffb347;        /* âmbar (destaque) */
-    --ok:#3dff9e;        /* verde online */
-    --line:rgba(88,240,255,.26);
-    --panel:rgba(6,16,24,.66);
+    --cy:#4fe9ff;
+    --cy-d:#1b7fa8;
+    --am:#ffb020;
+    --ok:#3dffa0;
+    --line:rgba(79,233,255,.22);
+    --line2:rgba(79,233,255,.5);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;}
   body{
-    background:
-      radial-gradient(ellipse 120% 55% at 50% 0%, rgba(30,120,180,.18), transparent 60%),
-      radial-gradient(ellipse 100% 55% at 50% 100%, rgba(20,90,130,.22), transparent 60%),
-      #03070c;
-    color:var(--cy);
-    font-family:ui-monospace,Menlo,Consolas,monospace;
-    overflow:hidden;
-    user-select:none;
-    -webkit-tap-highlight-color:transparent;
+    background:#02060c;color:var(--cy);
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent;
+    touch-action:none;
   }
 
   #app{
     position:relative;
-    height:100vh; height:100dvh;
-    display:flex; flex-direction:column;
+    height:100vh;height:100dvh;
+    display:flex;flex-direction:column;gap:6px;
+    padding:6px 8px 7px;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 62% 52% at 50% 44%, rgba(24,104,150,.26), transparent 66%),
+      radial-gradient(ellipse 130% 90% at 50% 112%, rgba(10,52,86,.5), transparent 60%),
+      linear-gradient(#02060c,#03090f 55%,#01050a);
   }
-  /* vinheta + scanlines */
+  /* grade técnica */
   #app::before{
-    content:"";position:fixed;inset:0;pointer-events:none;
-    box-shadow:inset 0 0 140px 40px rgba(0,0,0,.85);
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(79,233,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,233,255,.045) 1px, transparent 1px);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 50%, #000 18%, transparent 78%);
+    mask-image:radial-gradient(ellipse at 50% 50%, #000 18%, transparent 78%);
   }
+  /* scanlines + vinheta */
   #app::after{
-    content:"";position:fixed;inset:0;pointer-events:none;
-    background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+    box-shadow:inset 0 0 150px 40px rgba(0,0,0,.85);
   }
+
+  /* cantos técnicos */
+  .brk{position:absolute;width:16px;height:16px;border:1px solid var(--line2);z-index:8;pointer-events:none;}
+  .brk.tl{top:4px;left:4px;border-right:0;border-bottom:0;}
+  .brk.tr{top:4px;right:4px;border-left:0;border-bottom:0;}
+  .brk.bl{bottom:4px;left:4px;border-right:0;border-top:0;}
+  .brk.br{bottom:4px;right:4px;border-left:0;border-top:0;}
+
+  /* linha de varredura */
+  .scan{
+    position:absolute;left:0;right:0;height:1px;z-index:7;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(79,233,255,.55),transparent);
+    animation:scan 7s linear infinite;
+  }
+  @keyframes scan{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
 
   /* ===== BARRA SUPERIOR ===== */
-  .bar{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:8px 12px;
+  .topbar{
+    position:relative;z-index:2;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    height:24px;padding:0 2px;
+    font-size:8.5px;letter-spacing:.18em;
     border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg, rgba(8,20,30,.92), rgba(4,10,16,.35));
-    font-size:10px;letter-spacing:.16em;
-    flex:0 0 auto;
   }
-  .brand{display:flex;align-items:center;gap:7px;color:#dffcff;text-shadow:0 0 8px var(--cy);}
-  .brand svg{width:14px;height:14px;}
-  .clock{color:#fff;font-size:12px;letter-spacing:.08em;}
-  .stat{display:flex;align-items:center;gap:6px;font-size:9px;color:rgba(88,240,255,.8);}
+  .tb-l,.tb-r{display:flex;align-items:center;gap:8px;}
+  .tb-c{display:flex;align-items:center;gap:10px;}
+  .hex{width:13px;height:13px;color:var(--cy);filter:drop-shadow(0 0 4px rgba(79,233,255,.8));}
+  .brand{color:#dffcff;text-shadow:0 0 10px rgba(79,233,255,.9);letter-spacing:.22em;}
+  .sub{color:rgba(79,233,255,.55);}
+  .clock{color:#fff;font-size:11.5px;letter-spacing:.1em;text-shadow:0 0 8px rgba(79,233,255,.6);}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--am);box-shadow:0 0 8px var(--am);}
   .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok);}
+  .tbtn{
+    width:20px;height:18px;display:grid;place-items:center;
+    background:rgba(10,30,44,.7);border:1px solid var(--line);border-radius:3px;
+    color:var(--cy);font-size:10px;line-height:1;cursor:pointer;
+  }
+  .tbtn:active{background:rgba(79,233,255,.2);}
 
-  /* ===== HERÓI (mostrador 3D) ===== */
-  .hero{
-    position:relative;flex:1 1 auto;min-height:0;
+  /* ===== CORPO ===== */
+  .main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;gap:8px;}
+
+  .rail{flex:0 0 15%;display:flex;flex-direction:column;gap:6px;min-height:0;}
+  .rail.right{flex:0 0 18%;}
+
+  /* menu inclinado */
+  .menu{display:flex;flex-direction:column;gap:3px;flex:0 0 auto;}
+  .menu button{
+    position:relative;display:block;width:100%;padding:4px 5px;
+    transform:skewX(-13deg);
+    background:linear-gradient(90deg, rgba(12,42,60,.75), rgba(6,20,30,.25));
+    border:1px solid var(--line);
+    color:rgba(150,235,255,.72);
+    font:inherit;font-size:7.5px;letter-spacing:.08em;text-align:left;
+    cursor:pointer;white-space:nowrap;overflow:hidden;
+  }
+  .menu button span{display:block;transform:skewX(13deg);}
+  .menu button.active{
+    color:#f2ffff;border-color:rgba(79,233,255,.65);
+    background:linear-gradient(90deg, rgba(79,233,255,.30), rgba(12,42,60,.35));
+    box-shadow:0 0 14px rgba(79,233,255,.28);
+  }
+  .menu button.amber{border-color:rgba(255,176,32,.45);color:rgba(255,205,130,.85);}
+  .menu button.amber.active{background:linear-gradient(90deg, rgba(255,176,32,.28), rgba(12,42,60,.35));}
+
+  .gauge{flex:1 1 auto;min-height:0;display:grid;place-items:center;}
+  .gauge svg{width:100%;height:100%;}
+
+  /* ===== CENTRO ===== */
+  .center{
+    position:relative;flex:1 1 auto;min-width:0;
     display:grid;place-items:center;
     perspective:800px;
     touch-action:none;
   }
-  .hero::before{
-    content:"";position:absolute;width:135%;aspect-ratio:1/1;border-radius:50%;
-    background:radial-gradient(circle, rgba(88,240,255,.13), transparent 62%);
-    pointer-events:none;
+  .reactor{width:100%;height:100%;will-change:transform;}
+
+  .side{
+    position:absolute;top:50%;transform:translateY(-50%);
+    font-size:7.5px;letter-spacing:.14em;color:rgba(79,233,255,.55);
+    pointer-events:none;white-space:nowrap;
   }
-  .corner{position:absolute;width:20px;height:20px;border:1px solid rgba(88,240,255,.45);}
-  .corner.tl{top:8px;left:10px;border-right:0;border-bottom:0;}
-  .corner.tr{top:8px;right:10px;border-left:0;border-bottom:0;}
-  .corner.bl{bottom:8px;left:10px;border-right:0;border-top:0;}
-  .corner.br{bottom:8px;right:10px;border-left:0;border-top:0;}
+  .side.left{left:2px;text-align:left;}
+  .side.right{right:2px;text-align:right;}
+  .side b{display:block;color:#dffcff;font-size:11px;letter-spacing:.04em;margin:2px 0;}
 
-  .dial{
-    width:min(76vw,290px);height:auto;
-    transform-style:preserve-3d;
-    will-change:transform;
-  }
-  .dial g{transform-box:view-box;transform-origin:50% 50%;}
-  .sp-a{animation:spin 26s linear infinite;}
-  .sp-b{animation:spin 13s linear infinite reverse;}
-  .sp-c{animation:spin 42s linear infinite;}
-  .sp-d{animation:spin 20s linear infinite reverse;}
-  .sp-sw{animation:spin 4.5s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-
-  .tilt-txt{
-    position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
-    font-size:9px;letter-spacing:.2em;color:rgba(88,240,255,.65);
-    white-space:nowrap;
-  }
-
-  /* ===== CARTÕES ===== */
-  .deck{
-    flex:0 0 auto;
-    display:grid;grid-template-columns:1fr 1fr;gap:8px;
-    padding:0 10px 8px;
-  }
-  .card{
-    position:relative;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:3px;
-    padding:6px 8px 7px;
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    overflow:hidden;
-  }
-  .card::before,.card::after{content:"";position:absolute;width:8px;height:8px;pointer-events:none;}
-  .card::before{top:-1px;left:-1px;border-top:2px solid var(--cy);border-left:2px solid var(--cy);}
-  .card::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--cy);border-right:2px solid var(--cy);}
-  .wide{grid-column:1/-1;}
-
-  .ch{
-    display:flex;justify-content:space-between;align-items:center;
-    font-size:8.5px;letter-spacing:.16em;color:rgba(88,240,255,.72);
-    margin-bottom:4px;
-  }
-  .ch b{color:#dffcff;font-weight:600;letter-spacing:.06em;font-size:9.5px;}
-
-  .kv{display:flex;justify-content:space-between;font-size:9px;line-height:1.6;
-      color:rgba(88,240,255,.62);letter-spacing:.06em;}
-  .kv b{color:#dffcff;font-weight:500;}
-
-  /* gauge em arco */
-  .arc{width:100%;height:auto;display:block;}
-  .arc-bg{fill:none;stroke:rgba(88,240,255,.13);stroke-width:6;stroke-linecap:round;}
-  .arc-fg{
-    fill:none;stroke:var(--cy);stroke-width:6;stroke-linecap:round;
-    stroke-dasharray:125.7;stroke-dashoffset:125.7;
-    transition:stroke-dashoffset .9s ease-out;
-    filter:drop-shadow(0 0 4px rgba(88,240,255,.75));
-  }
-
-  /* barras */
-  .brow{margin-top:5px;}
-  .bt{display:flex;justify-content:space-between;font-size:8px;
-      color:rgba(88,240,255,.55);letter-spacing:.08em;}
-  .track{height:4px;margin-top:3px;border-radius:2px;
-         background:rgba(88,240,255,.12);overflow:hidden;}
-  .fill{height:100%;width:30%;border-radius:2px;
-        background:linear-gradient(90deg,var(--cy-d),var(--cy));
-        box-shadow:0 0 8px rgba(88,240,255,.6);
-        transition:width .9s ease-out;}
-
-  /* log */
-  .log{font-size:8.5px;line-height:1.65;letter-spacing:.05em;
-       color:rgba(88,240,255,.68);white-space:nowrap;overflow:hidden;}
-  .log i{font-style:normal;color:var(--ok);}
-
-  /* telemetria */
-  #wave{width:100%;height:38px;display:block;margin-top:2px;}
+  /* ===== DIREITA ===== */
+  .radar{flex:1 1 auto;min-height:0;display:grid;place-items:center;}
+  .radar svg{width:100%;height:100%;}
+  .readouts{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;
+            border-top:1px solid var(--line);padding-top:4px;}
+  .kv{display:flex;justify-content:space-between;font-size:7.5px;letter-spacing:.1em;
+      color:rgba(79,233,255,.55);}
+  .kv b{color:#dffcff;font-weight:500;letter-spacing:0;}
+  .kv.amber b{color:var(--am);}
 
   /* ===== RODAPÉ ===== */
-  .foot{flex:0 0 auto;padding:0 10px 12px;}
-  #btn{
-    width:100%;height:40px;
-    background:rgba(6,16,24,.8);
-    color:var(--cy);
-    border:1px solid rgba(88,240,255,.45);
-    border-radius:6px;
-    font:inherit;font-size:10.5px;letter-spacing:.2em;
-    text-shadow:0 0 8px var(--cy);
+  .bottom{
+    position:relative;z-index:2;flex:0 0 auto;height:44px;
+    display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) auto;
+    gap:8px;align-items:center;
+    border-top:1px solid var(--line);padding-top:4px;
   }
-  #btn:active{background:rgba(88,240,255,.15);}
+  .log{font-size:7.5px;line-height:1.55;letter-spacing:.08em;color:rgba(79,233,255,.62);
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .log div{overflow:hidden;text-overflow:ellipsis;}
+  .log i{font-style:normal;color:var(--ok);}
+  .wavebox{min-width:0;height:100%;}
+  #wave{width:100%;height:100%;display:block;}
+  .ud{display:flex;gap:10px;}
+  .ud .col{display:flex;flex-direction:column;gap:2px;align-items:flex-end;
+           font-size:7.5px;letter-spacing:.1em;color:rgba(79,233,255,.55);}
+  .ud b{color:#dffcff;}
+
+  /* animações SVG */
+  svg .s1,svg .s2,svg .s3,svg .s4,svg .s5{transform-box:view-box;transform-origin:50% 50%;}
+  .s1{animation:spin 40s linear infinite;}
+  .s2{animation:spin 16s linear infinite reverse;}
+  .s3{animation:spin 9s linear infinite;}
+  .s4{animation:spin 24s linear infinite reverse;}
+  .s5{animation:spin 5s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .pulse{transform-box:view-box;transform-origin:50% 50%;
+         animation:pulse 2.4s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+  .blink{animation:blink 2.2s ease-in-out infinite;}
+  .blink2{animation:blink 3.4s ease-in-out infinite .7s;}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+  /* aviso de girar o aparelho */
+  #rotate{
+    position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;
+    background:rgba(2,6,12,.93);color:var(--cy);
+    font-size:12px;letter-spacing:.24em;line-height:2;
+  }
+  #rotate span{font-size:9px;letter-spacing:.2em;color:rgba(79,233,255,.6);}
+  @media (orientation:portrait){ #rotate{display:grid;} }
 
   @media (prefers-reduced-motion: reduce){
-    .sp-a,.sp-b,.sp-c,.sp-d,.sp-sw{animation:none;}
+    .s1,.s2,.s3,.s4,.s5,.pulse,.blink,.blink2,.scan{animation:none;}
   }
 </style>
 </head>
 <body>
 <div id="app">
+  <span class="brk tl"></span><span class="brk tr"></span>
+  <span class="brk bl"></span><span class="brk br"></span>
+  <span class="scan"></span>
 
-  <header class="bar">
-    <div class="brand">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7"
-                 fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <header class="topbar">
+    <div class="tb-l">
+      <svg class="hex" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="12" cy="12" r="3" fill="currentColor" opacity=".7"/>
       </svg>
-      <span>J.A.R.V.I.S.</span>
+      <span class="brand">J.A.R.V.I.S.</span>
+      <span class="sub">MK VII</span>
     </div>
-    <div class="clock" id="clock">--:--:--</div>
-    <div class="stat"><span class="dot" id="dot"></span><span id="status">AGUARDANDO</span></div>
+    <div class="tb-c">
+      <span class="sub" id="sysTxt">SYS OK</span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+    <div class="tb-r">
+      <span class="dot" id="dot"></span>
+      <span id="status" class="sub">AGUARDANDO</span>
+      <button class="tbtn" id="rec" title="recalibrar">&#8635;</button>
+      <button class="tbtn" id="fs" title="tela cheia">&#9974;</button>
+    </div>
   </header>
 
-  <main class="hero" id="hero">
-    <span class="corner tl"></span><span class="corner tr"></span>
-    <span class="corner bl"></span><span class="corner br"></span>
+  <div class="main">
 
-    <svg class="dial" id="dial" viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <radialGradient id="gcore" cx="50%" cy="42%" r="55%">
-          <stop offset="0%"   stop-color="#ffffff" stop-opacity=".95"/>
-          <stop offset="38%"  stop-color="#58f0ff" stop-opacity=".78"/>
-          <stop offset="100%" stop-color="#58f0ff" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="gsweep" x1="100" y1="100" x2="160" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0%"   stop-color="#58f0ff" stop-opacity=".40"/>
-          <stop offset="100%" stop-color="#58f0ff" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
+    <!-- ============ ESQUERDA ============ -->
+    <aside class="rail left">
+      <nav class="menu" id="menu">
+        <button class="active"><span>OVERVIEW</span></button>
+        <button><span>ARMOR</span></button>
+        <button><span>POWER</span></button>
+        <button><span>SENSORS</span></button>
+        <button class="amber"><span>ALERTA</span></button>
+      </nav>
 
-      <!-- anel externo tracejado + satélite -->
-      <g class="sp-a">
-        <circle cx="100" cy="100" r="94" fill="none" stroke="#58f0ff"
-                stroke-opacity=".30" stroke-width="1" stroke-dasharray="2 5"/>
-        <circle cx="100" cy="6" r="2.4" fill="#dffcff"/>
-      </g>
+      <div class="gauge">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(79,233,255,.12)" stroke-width="7"/>
+          <circle id="gArc" cx="50" cy="50" r="40" fill="none" stroke="#4fe9ff" stroke-width="7"
+                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="14"
+                  transform="rotate(-90 50 50)"
+                  style="filter:drop-shadow(0 0 4px rgba(79,233,255,.8))"/>
+          <g class="s1">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#4fe9ff"
+                    stroke-opacity=".32" stroke-width="1" stroke-dasharray="2 4"/>
+          </g>
+          <g class="s3">
+            <circle cx="50" cy="50" r="31" fill="none" stroke="#4fe9ff"
+                    stroke-opacity=".2" stroke-width="5" stroke-dasharray="1 5"/>
+          </g>
+          <circle cx="50" cy="50" r="22" fill="none" stroke="#4fe9ff" stroke-opacity=".14"/>
+          <text id="gTxt" x="50" y="52" text-anchor="middle" font-size="16"
+                fill="#eaffff" font-family="inherit">86</text>
+          <text x="50" y="63" text-anchor="middle" font-size="6.5"
+                fill="#4fe9ff" fill-opacity=".6" letter-spacing="1">PWR</text>
+        </svg>
+      </div>
+    </aside>
 
-      <!-- arcos grossos + satélite âmbar -->
-      <g class="sp-b">
-        <circle cx="100" cy="100" r="86" fill="none" stroke="#58f0ff"
-                stroke-opacity=".80" stroke-width="2.5" stroke-dasharray="120 30 90 30"/>
-        <circle cx="100" cy="14" r="2.2" fill="#ffb347"/>
-      </g>
+    <!-- ============ CENTRO ============ -->
+    <section class="center" id="center">
+      <svg class="reactor" id="reactor" viewBox="0 0 240 240" aria-hidden="true">
+        <defs>
+          <radialGradient id="gCore" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="28%" stop-color="#cdfbff"/>
+            <stop offset="55%" stop-color="#4fe9ff" stop-opacity=".7"/>
+            <stop offset="100%" stop-color="#4fe9ff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gSweep" x1="120" y1="120" x2="215" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4fe9ff" stop-opacity=".42"/>
+            <stop offset="100%" stop-color="#4fe9ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
 
-      <!-- marcações (ticks) -->
-      <g class="sp-c">
-        <circle cx="100" cy="100" r="72" fill="none" stroke="#58f0ff"
-                stroke-opacity=".26" stroke-width="8" stroke-dasharray="1 6"/>
-      </g>
+        <circle cx="120" cy="120" r="98" fill="url(#gCore)" opacity=".16"/>
 
-      <!-- anel interno -->
-      <g class="sp-d">
-        <circle cx="100" cy="100" r="58" fill="none" stroke="#58f0ff"
-                stroke-opacity=".34" stroke-width="1" stroke-dasharray="3 7"/>
-      </g>
+        <g class="s1">
+          <circle cx="120" cy="120" r="112" fill="none" stroke="#4fe9ff"
+                  stroke-opacity=".33" stroke-width="1" stroke-dasharray="2 6"/>
+          <circle cx="120" cy="8" r="2.6" fill="#eaffff"/>
+        </g>
 
-      <!-- varredura de radar -->
-      <g class="sp-sw">
-        <path d="M100 100 L100 8 A92 92 0 0 1 159.1 29.5 Z" fill="url(#gsweep)"/>
-      </g>
+        <g class="s2">
+          <circle cx="120" cy="120" r="103" fill="none" stroke="#4fe9ff"
+                  stroke-opacity=".85" stroke-width="3" stroke-dasharray="150 40 100 40"/>
+          <circle cx="120" cy="17" r="2.4" fill="#ffb020"/>
+        </g>
 
-      <!-- mira -->
-      <g stroke="#58f0ff" stroke-opacity=".20" stroke-width="1">
-        <line x1="100" y1="6" x2="100" y2="194"/>
-        <line x1="6" y1="100" x2="194" y2="100"/>
-      </g>
+        <g class="s3">
+          <circle cx="120" cy="120" r="88" fill="none" stroke="#4fe9ff"
+                  stroke-opacity=".24" stroke-width="9" stroke-dasharray="1 7"/>
+        </g>
 
-      <!-- núcleo -->
-      <circle cx="100" cy="100" r="24" fill="url(#gcore)"/>
-      <circle cx="100" cy="100" r="46" fill="none" stroke="#58f0ff" stroke-opacity=".16"/>
-      <circle cx="100" cy="100" r="5" fill="#eaffff" fill-opacity=".92"/>
-    </svg>
+        <g class="s4">
+          <circle cx="120" cy="120" r="72" fill="none" stroke="#4fe9ff"
+                  stroke-opacity=".34" stroke-width="1.2" stroke-dasharray="3 8"/>
+        </g>
 
-    <div class="tilt-txt" id="tiltTxt">INCLINAÇÃO 0.0°</div>
-  </main>
+        <g class="s1">
+          <polygon points="165,94 165,146 120,172 75,146 75,94 120,68"
+                   fill="none" stroke="#4fe9ff" stroke-opacity=".35" stroke-width="1"/>
+          <polygon points="149,103 149,137 120,154 91,137 91,103 120,86"
+                   fill="none" stroke="#4fe9ff" stroke-opacity=".22" stroke-width="1"/>
+        </g>
 
-  <section class="deck">
-    <div class="card">
-      <div class="ch"><span>ENERGIA</span><b id="pwrTxt">86%</b></div>
-      <svg class="arc" viewBox="0 0 100 60" aria-hidden="true">
-        <path class="arc-bg" d="M10 52 A40 40 0 0 1 90 52"/>
-        <path class="arc-fg" id="pwrArc" d="M10 52 A40 40 0 0 1 90 52"/>
+        <g class="s5">
+          <path d="M120 120 L120 8 A112 112 0 0 1 205.8 48 Z" fill="url(#gSweep)"/>
+        </g>
+
+        <g stroke="#4fe9ff" stroke-width="1">
+          <line x1="120" y1="6"   x2="120" y2="234" stroke-opacity=".12"/>
+          <line x1="6"   y1="120" x2="234" y2="120" stroke-opacity=".12"/>
+          <line x1="120" y1="6"   x2="120" y2="34"  stroke-opacity=".5"/>
+          <line x1="120" y1="206" x2="120" y2="234" stroke-opacity=".5"/>
+          <line x1="6"   y1="120" x2="34"  y2="120" stroke-opacity=".5"/>
+          <line x1="206" y1="120" x2="234" y2="120" stroke-opacity=".5"/>
+        </g>
+
+        <circle cx="120" cy="120" r="58" fill="none" stroke="#4fe9ff" stroke-opacity=".16"/>
+        <circle cx="120" cy="120" r="40" fill="url(#gCore)"/>
+        <circle class="pulse" cx="120" cy="120" r="30" fill="none"
+                stroke="#cdfbff" stroke-width="1.2" stroke-opacity=".55"/>
+        <circle cx="120" cy="120" r="4.5" fill="#ffffff"/>
       </svg>
-    </div>
 
-    <div class="card">
-      <div class="ch"><span>SENSOR</span><b id="st2">—</b></div>
-      <div class="kv"><span>BETA</span><b id="vBeta">0.0</b></div>
-      <div class="kv"><span>GAMA</span><b id="vGama">0.0</b></div>
-      <div class="kv"><span>MODO</span><b id="vModo">GIRO</b></div>
-    </div>
-
-    <div class="card">
-      <div class="ch"><span>SISTEMA</span><b>OK</b></div>
-      <div class="brow">
-        <div class="bt"><span>CPU</span><span id="tCpu">42%</span></div>
-        <div class="track"><div class="fill" id="fCpu"></div></div>
+      <div class="side left">
+        CORE
+        <b id="coreTxt">86.0%</b>
+        ESTÁVEL
       </div>
-      <div class="brow">
-        <div class="bt"><span>MEM</span><span id="tMem">61%</span></div>
-        <div class="track"><div class="fill" id="fMem"></div></div>
+      <div class="side right">
+        TILT
+        <b id="tiltTxt">0.0°</b>
+        GIRO
       </div>
-      <div class="brow">
-        <div class="bt"><span>REDE</span><span id="tNet">78%</span></div>
-        <div class="track"><div class="fill" id="fNet"></div></div>
+    </section>
+
+    <!-- ============ DIREITA ============ -->
+    <aside class="rail right">
+      <div class="radar">
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <defs>
+            <linearGradient id="gRad" x1="70" y1="70" x2="130" y2="25" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4fe9ff" stop-opacity=".5"/>
+              <stop offset="100%" stop-color="#4fe9ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <circle cx="70" cy="70" r="64" fill="none" stroke="#4fe9ff"
+                  stroke-opacity=".25" stroke-dasharray="2 5"/>
+          <circle cx="70" cy="70" r="48" fill="none" stroke="#4fe9ff" stroke-opacity=".16"/>
+          <circle cx="70" cy="70" r="32" fill="none" stroke="#4fe9ff" stroke-opacity=".13"/>
+          <circle cx="70" cy="70" r="16" fill="none" stroke="#4fe9ff" stroke-opacity=".11"/>
+          <line x1="70" y1="6" x2="70" y2="134" stroke="#4fe9ff" stroke-opacity=".14"/>
+          <line x1="6" y1="70" x2="134" y2="70" stroke="#4fe9ff" stroke-opacity=".14"/>
+          <g class="s5">
+            <path d="M70 70 L70 6 A64 64 0 0 1 115.3 24.8 Z" fill="url(#gRad)"/>
+          </g>
+          <g class="s2">
+            <circle cx="70" cy="70" r="64" fill="none" stroke="#4fe9ff"
+                    stroke-opacity=".45" stroke-dasharray="8 4"/>
+          </g>
+          <circle class="blink"  cx="96"  cy="44" r="2"   fill="#ffb020"/>
+          <circle class="blink2" cx="46"  cy="88" r="1.8" fill="#4fe9ff"/>
+          <circle class="blink"  cx="112" cy="86" r="1.6" fill="#4fe9ff"/>
+          <circle cx="70" cy="70" r="2" fill="#eaffff"/>
+        </svg>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="ch"><span>DIAGNÓSTICO</span><b>3</b></div>
-      <div class="log" id="log"></div>
-    </div>
+      <div class="readouts">
+        <div class="kv"><span>BETA</span><b id="vBeta">0.0°</b></div>
+        <div class="kv"><span>GAMA</span><b id="vGama">0.0°</b></div>
+        <div class="kv"><span>MODO</span><b id="vModo">GIRO</b></div>
+        <div class="kv"><span>NÓS</span><b>04</b></div>
+        <div class="kv amber"><span>ALERTA</span><b id="vAlerta">0</b></div>
+      </div>
+    </aside>
+  </div>
 
-    <div class="card wide">
-      <div class="ch"><span>TELEMETRIA</span><b id="waveTxt">sinal ativo</b></div>
-      <canvas id="wave"></canvas>
+  <footer class="bottom">
+    <div class="log" id="log"></div>
+    <div class="wavebox"><canvas id="wave"></canvas></div>
+    <div class="ud">
+      <div class="col"><span>UP</span><b id="upV">7.480</b></div>
+      <div class="col"><span>DOWN</span><b id="dnV">3.216</b></div>
     </div>
-  </section>
-
-  <footer class="foot">
-    <button id="btn">RECALIBRAR</button>
   </footer>
+</div>
+
+<div id="rotate">
+  <div><b>GIRE O APARELHO</b><br><span>modo paisagem</span></div>
 </div>
 
 <script>
   const $ = id => document.getElementById(id);
-  const dial = $('dial');
-
-  /* ---------- 1. INCLINAÇÃO (giroscópio) ---------- */
-  const MAX = 20, SENS = 0.45, SMOOTH = 0.12;
   const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const rnd = (a,b) => a + Math.random()*(b-a);
+
+  /* ---------- relógio ---------- */
+  function tickClock(){ $('clock').textContent = new Date().toTimeString().slice(0,8); }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- status ---------- */
+  function setStatus(txt, ok){
+    $('status').textContent = txt;
+    $('dot').classList.toggle('on', !!ok);
+  }
+
+  /* ---------- inclinação (giroscópio) ---------- */
+  const reactor = $('reactor');
+  const MAX = 16, SENS = 0.42, SMOOTH = 0.12;
 
   let baseBeta = null, baseGamma = null;
   let tx = 0, ty = 0, cx = 0, cy = 0, ox = 0, oy = 0, started = false;
 
-  function setStatus(txt, ok){
-    $('status').textContent = txt;
-    $('st2').textContent    = txt;
-    $('dot').classList.toggle('on', !!ok);
+  function screenAngle(){
+    if (screen.orientation && typeof screen.orientation.angle === 'number')
+      return screen.orientation.angle;
+    if (typeof window.orientation === 'number') return window.orientation;
+    return 0;
   }
 
   function onOrient(e){
@@ -325,32 +427,29 @@
     let dG = e.gamma - baseGamma;
     if (dB >  180) dB -= 360;
     if (dB < -180) dB += 360;
+    if (dG >  180) dG -= 360;
+    if (dG < -180) dG += 360;
 
-    tx = clamp(-dB * SENS, -MAX, MAX);
-    ty = clamp( dG * SENS, -MAX, MAX);
+    /* compensa a rotação da tela (paisagem/retrato) */
+    const a  = screenAngle() * Math.PI / 180;
+    const sx = dB * Math.cos(a) - dG * Math.sin(a);
+    const sy = dB * Math.sin(a) + dG * Math.cos(a);
 
-    $('vBeta').textContent = dB.toFixed(1);
-    $('vGama').textContent = dG.toFixed(1);
+    tx = clamp(-sx * SENS, -MAX, MAX);
+    ty = clamp( sy * SENS, -MAX, MAX);
+
+    $('vBeta').textContent = dB.toFixed(1) + '°';
+    $('vGama').textContent = dG.toFixed(1) + '°';
+    $('vModo').textContent = 'GIRO';
     setStatus('ONLINE', true);
   }
 
-  function loop(){
-    cx += (tx - cx) * SMOOTH;
-    cy += (ty - cy) * SMOOTH;
-    const rx = clamp(cx + ox, -MAX, MAX).toFixed(2);
-    const ry = clamp(cy + oy, -MAX, MAX).toFixed(2);
-    dial.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-    requestAnimationFrame(loop);
-  }
-  loop();
-
-  /* ---------- 2. ARRASTAR (fallback sem sensor) ---------- */
+  /* ---------- arrastar (fallback) ---------- */
   let drag = false, lx = 0, ly = 0;
-  const hero = $('hero');
-  hero.addEventListener('touchstart', e => {
+  $('center').addEventListener('touchstart', e => {
     const t = e.touches[0]; drag = true; lx = t.clientX; ly = t.clientY;
   }, { passive:true });
-  hero.addEventListener('touchmove', e => {
+  $('center').addEventListener('touchmove', e => {
     if (!drag) return;
     const t = e.touches[0];
     oy = clamp(oy + (t.clientX - lx) * 0.35, -MAX, MAX);
@@ -358,9 +457,9 @@
     lx = t.clientX; ly = t.clientY;
     $('vModo').textContent = 'TOQUE';
   }, { passive:true });
-  hero.addEventListener('touchend', () => { drag = false; }, { passive:true });
+  $('center').addEventListener('touchend', () => { drag = false; }, { passive:true });
 
-  /* ---------- 3. PERMISSÃO DO SENSOR ---------- */
+  /* ---------- permissão do sensor ---------- */
   function start(){
     if (started) return;
     started = true;
@@ -382,39 +481,41 @@
   start();
   addEventListener('click', start, { once:true });
 
-  /* ---------- 4. RECALIBRAR ---------- */
-  $('btn').addEventListener('click', () => {
-    baseBeta = baseGamma = null;
-    ox = oy = 0; tx = ty = 0;
+  /* ---------- botões ---------- */
+  $('rec').addEventListener('click', () => {
+    baseBeta = baseGamma = null; ox = oy = 0; tx = ty = 0;
     setStatus('RECALIBRADO', true);
     setTimeout(() => {
       if ($('status').textContent === 'RECALIBRADO') setStatus('ONLINE', true);
-    }, 800);
+    }, 900);
   });
 
-  /* ---------- 5. RELÓGIO ---------- */
-  function tickClock(){
-    $('clock').textContent = new Date().toTimeString().slice(0,8);
-  }
-  tickClock();
-  setInterval(tickClock, 1000);
+  $('fs').addEventListener('click', async () => {
+    try{
+      const el = document.documentElement;
+      if (!document.fullscreenElement){
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        if (screen.orientation && screen.orientation.lock){
+          try { await screen.orientation.lock('landscape'); } catch(_){}
+        }
+      } else if (document.exitFullscreen){
+        await document.exitFullscreen();
+      }
+    }catch(_){}
+  });
 
-  /* ---------- 6. DADOS SIMULADOS ---------- */
-  const ARC_LEN = 125.7;
-  const pwrArc = $('pwrArc');
-  const rnd = (a,b) => a + Math.random()*(b-a);
+  document.querySelectorAll('#menu button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#menu button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
 
-  function setArc(p){
-    $('pwrTxt').textContent = Math.round(p) + '%';
-    pwrArc.style.strokeDashoffset = ARC_LEN * (1 - p/100);
-  }
-  setArc(86);
+  /* ---------- menu: nenhuma ação além do visual ---------- */
 
-  function setBar(idTxt, idFill, v){
-    $(idTxt).textContent = Math.round(v) + '%';
-    $(idFill).style.width = Math.max(4, Math.min(100, v)) + '%';
-  }
-
+  /* ---------- dados simulados ---------- */
+  const ARC = 100;
   const logs = [
     'SCAN AMBIENTAL ....... <i>OK</i>',
     'LINK ORBITAL ......... <i>OK</i>',
@@ -422,85 +523,93 @@
     'NÚCLEO ESTÁVEL',
     'REDE 5GHz ............ <i>OK</i>',
     'ESCUDO EM ESPERA',
-    'SENSOR IR ........... <i>ATIVO</i>'
+    'SENSOR IR ........... <i>ATIVO</i>',
+    'PROPULSÃO ........... <i>OK</i>'
   ];
-  let logBuf = logs.slice(0,3);
+  let logBuf = [logs[0], logs[1]];
+
   function renderLog(){
     $('log').innerHTML = logBuf.map(l => '<div>' + l + '</div>').join('');
   }
   renderLog();
 
-  setInterval(() => {
-    setArc(clamp(86 + rnd(-7,7), 70, 99));
-    setBar('tCpu','fCpu', clamp(42 + rnd(-14,16), 8, 96));
-    setBar('tMem','fMem', clamp(61 + rnd(-9,10), 20, 94));
-    setBar('tNet','fNet', clamp(78 + rnd(-16,14), 15, 99));
+  function setGauge(p){
+    $('gTxt').textContent = Math.round(p);
+    $('gArc').setAttribute('stroke-dashoffset', (ARC - p).toFixed(1));
+    $('coreTxt').textContent = p.toFixed(1) + '%';
+  }
+  setGauge(86);
 
+  setInterval(() => {
+    setGauge(clamp(86 + rnd(-8,8), 62, 99));
+    $('upV').textContent = (rnd(6.2, 8.4)).toFixed(3);
+    $('dnV').textContent = (rnd(2.1, 3.9)).toFixed(3);
+    $('vAlerta').textContent = Math.random() < .8 ? '0' : '1';
     const next = logs[Math.floor(Math.random()*logs.length)];
-    logBuf = [next, logBuf[0], logBuf[1]];
+    logBuf = [next, logBuf[0]];
     renderLog();
   }, 1800);
 
-  /* ---------- 7. TELEMETRIA (canvas) ---------- */
+  /* ---------- telemetria (canvas) ---------- */
   const cvs = $('wave');
   const ctx = cvs.getContext('2d');
-  let phase = 0;
-
-  function sizeCanvas(){
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = cvs.clientWidth, h = cvs.clientHeight;
-    if (!w || !h) return;
-    cvs.width  = Math.round(w * dpr);
-    cvs.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  sizeCanvas();
-  addEventListener('resize', sizeCanvas);
+  let w = 0, h = 0, phase = 0;
 
   function drawWave(){
-    const w = cvs.clientWidth, h = cvs.clientHeight;
-    if (!w || !h) return;
+    const cw = cvs.clientWidth, ch = cvs.clientHeight;
+    if (!cw || !ch) return;
+
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const nw = Math.round(cw * dpr), nh = Math.round(ch * dpr);
+    if (cvs.width !== nw || cvs.height !== nh){
+      cvs.width = nw; cvs.height = nh;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    w = cw; h = ch;
 
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(88,240,255,.12)';
+    ctx.strokeStyle = 'rgba(79,233,255,.10)';
     ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 16){
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    for (let x = 0; x <= w; x += 18){
+      ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke();
     }
-    for (let y = 0; y <= h; y += 12){
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    for (let y = 0; y <= h; y += 10){
+      ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke();
     }
 
+    const amp = h * 0.30;
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 3){
-      const t = (x / w) * Math.PI * 4 + phase;
-      const y = h/2 + Math.sin(t) * h * 0.22 + Math.sin(t * 2.7) * h * 0.08;
+    for (let x = 0; x <= w; x += 2){
+      const t = (x / w) * Math.PI * 6 + phase;
+      const y = h/2 + Math.sin(t) * amp + Math.sin(t * 2.7 + 1.3) * amp * 0.35;
       if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = '#58f0ff';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#4fe9ff';
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = '#4fe9ff';
+    ctx.shadowBlur = 6;
     ctx.stroke();
+    ctx.shadowBlur = 0;
 
-    phase += 0.045;
+    phase += 0.06;
   }
 
-  let waveOn = true;
-  function waveLoop(){
-    if (waveOn) drawWave();
-    requestAnimationFrame(waveLoop);
+  /* ---------- loop principal ---------- */
+  function frame(){
+    cx += (tx - cx) * SMOOTH;
+    cy += (ty - cy) * SMOOTH;
+    const rx = clamp(cx + ox, -MAX, MAX).toFixed(2);
+    const ry = clamp(cy + oy, -MAX, MAX).toFixed(2);
+    reactor.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+
+    if (!document.hidden) drawWave();
+    requestAnimationFrame(frame);
   }
-  waveLoop();
+  requestAnimationFrame(frame);
 
-  document.addEventListener('visibilitychange', () => {
-    waveOn = !document.hidden;
-    if (waveOn) sizeCanvas();
-  });
-
-  /* ---------- 8. TEXTO DE INCLINAÇÃO ---------- */
   setInterval(() => {
-    const g = Math.hypot(cx, cy);
-    $('tiltTxt').textContent = 'INCLINAÇÃO ' + g.toFixed(1) + '°';
+    $('tiltTxt').textContent = Math.hypot(cx, cy).toFixed(1) + '°';
   }, 200);
 </script>
 </body>
