@@ -35,6 +35,41 @@
     text-shadow:0 0 6px var(--c);
   }
   #btn:active { background:rgba(79,240,255,.15); }
+  /* --- Painel JARVIS --- */
+.jarvis-panel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: calc(100% - 16px);
+  background: rgba(0, 10, 20, 0.85);
+  border: 1px solid rgba(0, 255, 255, 0.35);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #0ff;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 8px #0ff, 0 0 16px #0ff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: jarvis-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes jarvis-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+
+/* --- Efeito "listening" quando o sensor está ativo --- */
+.jarvis-panel.living #jarvis-status::after {
+  content: " LISTENING";
+  display: inline-block;
+  animation: listen-blink 1s steps(4) infinite;
+}
+
+@keyframes listen-blink {
+  to { opacity: 0; }
+}
 </style>
 </head>
 <body>
